@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-PASS Product Trust Demo — Interactive</title>
+  <style>
+    :root {
+      --ink: #050505;
+      --paper: #f4f0df;
+      --panel: #e7e7e2;
+      --teal: #14c8c8;
+      --lime: #d7df22;
+      --orange: #ff5533;
+      --violet: #a79bbc;
+      --green: #0fbf7a;
+      --red: #ff5b5b;
+      --shadow: 8px 8px 0 var(--ink);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #050505;
+      font-family: Arial, Helvetica, sans-serif;
+      letter-spacing: 0;
+    }
+    button, input, textarea { font: inherit; }
+    .shell {
+      min-height: 100vh;
+      padding: 20px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        #050505;
+      background-size: 28px 28px;
+    }
+    .top {
+      max-width: 1240px;
+      margin: 0 auto 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      color: #fff;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(42px, 8vw, 90px);
+      line-height: .85;
+      text-transform: uppercase;
+      font-weight: 950;
+    }
+    .brand p {
+      margin: 8px 0 0;
+      color: #d9d9d9;
+      max-width: 720px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .pill {
+      border: 3px solid rgba(255,255,255,.6);
+      border-radius: 999px;
+      padding: 8px 13px;
+      background: transparent;
+      color: #fff;
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s, transform .1s;
+    }
+    .pill:hover { background: rgba(255,255,255,.15); transform: translateY(-1px); }
+    .pill:active { transform: translateY(1px); }
+    .pill.active { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+    .pill.pill-mode.active { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+    .board {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 16px;
+    }
+    .nav {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .nav button, .btn {
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 42px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 950;
+      text-transform: uppercase;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform .12s, box-shadow .12s;
+    }
+    .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+    .btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
+    .nav button {
+      width: 100%;
+      justify-content: flex-start;
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: none;
+      transition: background .15s, transform .12s;
+    }
+    .nav button:hover { transform: translateX(3px); background: var(--paper); }
+    .nav button.active {
+      background: var(--teal);
+      transform: translate(2px, 2px);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
+    }
+    .nav svg, .btn svg, .mini-icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+    .content { display: grid; gap: 16px; }
+    .page { display: none; }
+    .page.active { display: grid; gap: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 4px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 18px;
+      min-height: 130px;
+      overflow: hidden;
+    }
+    .shadow { box-shadow: var(--shadow); }
+    .teal { background: var(--teal); }
+    .lime { background: var(--lime); }
+    .orange { background: var(--orange); }
+    .violet { background: var(--violet); }
+    .paper { background: var(--paper); }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+    .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-weight: 950;
+      text-transform: uppercase;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    h2, h3, p { margin-top: 0; }
+    h2 {
+      font-size: clamp(36px, 5vw, 76px);
+      line-height: .88;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h3 {
+      font-size: 24px;
+      line-height: 1;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .lead {
+      color: #1d1d1d;
+      font-size: 16px;
+      line-height: 1.45;
+      max-width: 780px;
+      margin-bottom: 0;
+    }
+    .mega-wrap {
+      display: flex;
+      align-items: baseline;
+      margin: 4px 0 8px;
+      line-height: 1;
+    }
+    .mega {
+      font-size: clamp(56px, 11vw, 136px);
+      font-weight: 950;
+      line-height: .85;
+      letter-spacing: -2px;
+    }
+    .mega-unit {
+      font-size: clamp(28px, 5vw, 56px);
+      font-weight: 950;
+      letter-spacing: -1px;
+      padding-bottom: 2px;
+    }
+    span.mega { display: block; }
+    .barline {
+      height: 9px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,.45);
+      margin: 8px 0 14px;
+    }
+    .barline span {
+      display: block;
+      height: 100%;
+      width: var(--w, 0%);
+      background: var(--ink);
+      transition: width .8s cubic-bezier(.4,0,.2,1);
+    }
+    .form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    input, textarea {
+      width: 100%;
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background: #fffdf5;
+      padding: 12px;
+      min-height: 44px;
+      outline: none;
+      box-shadow: inset 3px 3px 0 rgba(0,0,0,.08);
+      transition: box-shadow .15s;
+    }
+    input:focus, textarea:focus {
+      box-shadow: inset 3px 3px 0 rgba(0,0,0,.08), 0 0 0 3px var(--teal);
+    }
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn.primary { background: var(--teal); }
+    .btn.black { background: var(--ink); color: #fff; }
+    .btn.orange { background: var(--orange); }
+    .btn.green { background: var(--green); }
+    .btn.red { background: var(--red); }
+    .product-graphic {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .watch {
+      width: 160px;
+      height: 230px;
+      margin: auto;
+      position: relative;
+      cursor: pointer;
+      transition: transform .2s;
+    }
+    .watch:hover { transform: scale(1.04) rotate(-2deg); }
+    .strap {
+      position: absolute;
+      left: 57px;
+      width: 46px;
+      height: 72px;
+      background: var(--ink);
+      border: 4px solid var(--ink);
+    }
+    .strap.top { top: 0; border-radius: 20px 20px 4px 4px; }
+    .strap.bottom { bottom: 0; border-radius: 4px 4px 20px 20px; }
+    .face {
+      position: absolute;
+      left: 24px;
+      top: 58px;
+      width: 112px;
+      height: 112px;
+      border: 5px solid var(--ink);
+      border-radius: 26px;
+      background: var(--teal);
+      display: grid;
+      place-items: center;
+      box-shadow: 7px 7px 0 rgba(0,0,0,.22);
+      transition: background .3s;
+    }
+    .face::before {
+      content: "AI";
+      font-size: 42px;
+      font-weight: 950;
+    }
+    .kv-list { display: grid; gap: 8px; }
+    .kv {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 10px;
+      border-bottom: 2px solid rgba(0,0,0,.22);
+      padding-bottom: 8px;
+      font-weight: 800;
+      align-items: center;
+    }
+    .kv span:first-child {
+      color: rgba(0,0,0,.58);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 950;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    .pipe-step {
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fffdf5;
+      min-height: 112px;
+      display: grid;
+      align-content: space-between;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, background .15s;
+    }
+    .pipe-step:hover { transform: translate(-2px,-3px); box-shadow: 4px 4px 0 var(--ink); background: var(--lime); }
+    .pipe-step.done { background: #caffdf; }
+    .pipe-step strong {
+      display: block;
+      text-transform: uppercase;
+      font-size: 13px;
+      line-height: 1.1;
+    }
+    .pipe-step small {
+      font-weight: 800;
+      color: rgba(0,0,0,.62);
+      line-height: 1.25;
+    }
+    .qr {
+      width: 210px;
+      height: 210px;
+      border: 4px solid var(--ink);
+      background: #fff;
+      image-rendering: pixelated;
+      display: block;
+      margin: 0 auto 12px;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .qr:hover { transform: scale(1.03); box-shadow: 6px 6px 0 var(--ink); }
+    .passport {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .passport-title {
+      grid-column: 1 / -1;
+      border-bottom: 4px solid var(--ink);
+      padding-bottom: 14px;
+      margin-bottom: 4px;
+    }
+    .status-block {
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fffdf5;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .status-block:hover { transform: translate(-1px,-2px); box-shadow: 3px 3px 0 var(--ink); }
+    .status-block strong {
+      display: block;
+      font-size: 28px;
+      text-transform: uppercase;
+    }
+    .sample-canvas {
+      width: 100%;
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      background: #fffdf5;
+      display: block;
+      cursor: pointer;
+    }
+    .result {
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fffdf5;
+      min-height: 260px;
+    }
+    .result.good { background: #caffdf; }
+    .result.bad { background: #ffd1ca; }
+    .score-wrap {
+      display: flex;
+      align-items: baseline;
+      margin: 10px 0 4px;
+    }
+    .score {
+      font-size: clamp(58px, 10vw, 118px);
+      font-weight: 950;
+      line-height: .9;
+    }
+    .score-unit {
+      font-size: clamp(28px, 4.5vw, 54px);
+      font-weight: 950;
+      padding-bottom: 4px;
+    }
+    .check-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 2px solid rgba(0,0,0,.22);
+      padding-top: 8px;
+      font-weight: 900;
+    }
+    .timeline { display: grid; gap: 10px; }
+    .event {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 12px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fffdf5;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, background .15s;
+    }
+    .event:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--ink); background: var(--paper); }
+    .event time {
+      font-weight: 950;
+      text-transform: uppercase;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .event strong { text-transform: uppercase; }
+    .hash {
+      font: 800 12px Consolas, "Courier New", monospace;
+      word-break: break-all;
+      color: rgba(0,0,0,.66);
+      margin-top: 6px;
+    }
+    .bars {
+      height: 150px;
+      display: flex;
+      align-items: end;
+      gap: 7px;
+      margin-top: 18px;
+      cursor: pointer;
+    }
+    .bars span {
+      flex: 1;
+      min-width: 5px;
+      height: var(--h, 0%);
+      background: var(--ink);
+      border-radius: 999px 999px 0 0;
+      transition: height .45s cubic-bezier(.4,0,.2,1), background .2s;
+    }
+    .bars:hover span { background: #333; }
+    .bars span:hover { background: var(--orange) !important; }
+    .battery {
+      display: grid;
+      grid-template-columns: repeat(18, 1fr);
+      gap: 7px;
+      height: 92px;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+    .battery span {
+      border-radius: 999px;
+      background: var(--ink);
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .battery span:hover { background: var(--teal); transform: scaleY(1.1); }
+    .battery span.dim { background: rgba(0,0,0,.2); }
+    .battery span.dim:hover { background: rgba(0,0,0,.35); transform: none; }
+    .callout {
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      padding: 14px;
+      font-weight: 850;
+      line-height: 1.35;
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      background: var(--lime);
+      padding: 12px 16px;
+      font-weight: 950;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: .25s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .score-card {
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .score-card:hover { transform: translate(-2px,-3px); box-shadow: 6px 6px 0 var(--ink); }
+    @keyframes pulse {
+      0%   { box-shadow: 0 0 0 0   rgba(20,200,200,.65); }
+      70%  { box-shadow: 0 0 0 12px rgba(20,200,200,0); }
+      100% { box-shadow: 0 0 0 0   rgba(20,200,200,0); }
+    }
+    .pulse { animation: pulse .65s ease-out; }
+    @media (max-width: 980px) {
+      .top, .board { grid-template-columns: 1fr; }
+      .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .span-4, .span-5, .span-7, .span-8 { grid-column: span 12; }
+      .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .product-graphic, .passport { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .shell { padding: 12px; }
+      .nav, .pipeline, .form { grid-template-columns: 1fr; }
+      .kv, .event { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+      .top-actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 21V9l6 4V9l6 4V6h5v15H3Z"/><path d="M7 18h2M12 18h2M17 18h2"/></symbol>
+    <symbol id="i-passport" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 17h6"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></symbol>
+    <symbol id="i-timeline" viewBox="0 0 24 24"><path d="M5 4v16"/><circle cx="5" cy="7" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="5" cy="17" r="2"/><path d="M9 7h10M9 12h8M9 17h11"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-9 0-15 5-15 12 0 3 2 5 5 5 7 0 10-8 10-17Z"/><path d="M4 20c4-6 8-9 14-12"/></symbol>
+    <symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <h1>AI-PASS</h1>
+        <p>Digital Product Passport with physical authentication, lifecycle traceability, sustainability intelligence, and a tamper-evident verification ledger.</p>
+      </div>
+      <div class="top-actions">
+        <button class="pill pill-mode active" id="pillMode">Demo Mode</button>
+        <button class="pill" id="pillStorage">IndexedDB Storage</button>
+        <button class="pill" id="pillProduct">Product AIP-2026-001</button>
+      </div>
+    </header>
+
+    <div class="board">
+      <nav class="nav" aria-label="Demo navigation">
+        <button class="active" data-page="overview"><svg><use href="#i-arrow"></use></svg> Overview</button>
+        <button data-page="register"><svg><use href="#i-factory"></use></svg> Register</button>
+        <button data-page="passport"><svg><use href="#i-passport"></use></svg> Passport</button>
+        <button data-page="auth"><svg><use href="#i-shield"></use></svg> Authenticate</button>
+        <button data-page="lifecycle"><svg><use href="#i-timeline"></use></svg> Lifecycle</button>
+        <button data-page="sustain"><svg><use href="#i-leaf"></use></svg> Sustainability</button>
+        <button data-page="ledger"><svg><use href="#i-chain"></use></svg> Ledger</button>
+      </nav>
+
+      <main class="content">
+
+        <!-- ══════════ OVERVIEW ══════════ -->
+        <section class="page active" id="overview">
+          <div class="grid">
+            <article class="card paper shadow span-8">
+              <span class="label"><svg class="mini-icon"><use href="#i-arrow"></use></svg> Demo Story</span>
+              <h2>Product trust pipeline</h2>
+              <p class="lead">Start as the manufacturer, register the AI-Pass SmartWatch, open the consumer passport, verify genuine and counterfeit photos, then show how lifecycle events become a hash-chained record.</p>
+            </article>
+            <article class="card orange shadow span-4">
+              <span class="label">Authentication</span>
+              <div class="mega-wrap">
+                <span class="mega" id="overviewScore">94</span><span class="mega-unit">%</span>
+              </div>
+              <p class="lead">Genuine sample score after hidden watermark verification.</p>
+            </article>
+
+            <article class="card teal span-12">
+              <span class="label"><svg class="mini-icon"><use href="#i-db"></use></svg> Demo Pipeline — click any step</span>
+              <div class="pipeline">
+                <div class="pipe-step" data-goto="register"><strong>1. Register</strong><small>Manufacturer creates product identity and stores it in browser database.</small></div>
+                <div class="pipe-step" data-goto="passport"><strong>2. QR Access</strong><small>Product ID becomes the consumer entry point for the passport.</small></div>
+                <div class="pipe-step" data-goto="passport"><strong>3. Passport</strong><small>Consumer views verified warranty, identity, and sustainability data.</small></div>
+                <div class="pipe-step" data-goto="auth"><strong>4. Authenticate</strong><small>Image watermark is extracted and compared with the registered product.</small></div>
+                <div class="pipe-step" data-goto="ledger"><strong>5. Ledger</strong><small>Lifecycle events are linked with SHA-256 hashes.</small></div>
+              </div>
+            </article>
+
+            <article class="card lime span-4">
+              <span class="label">Database</span>
+              <span class="mega" id="dbCount">0</span>
+              <p class="lead">Records stored locally with IndexedDB: product, lifecycle, and ledger events.</p>
+            </article>
+            <article class="card violet span-8">
+              <span class="label">Lifecycle — click to animate</span>
+              <div class="bars" id="overviewBars" aria-label="Lifecycle activity chart">
+                <span style="--h:42%"></span><span style="--h:58%"></span><span style="--h:74%"></span><span style="--h:51%"></span><span style="--h:88%"></span><span style="--h:63%"></span><span style="--h:72%"></span><span style="--h:46%"></span><span style="--h:82%"></span><span style="--h:54%"></span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ══════════ REGISTER ══════════ -->
+        <section class="page" id="register">
+          <div class="grid">
+            <article class="card paper shadow span-7">
+              <span class="label"><svg class="mini-icon"><use href="#i-factory"></use></svg> Manufacturer Console</span>
+              <h2>Register product</h2>
+              <div class="form">
+                <div><label for="productName">Product Name</label><input id="productName"></div>
+                <div><label for="productId">Product ID</label><input id="productId"></div>
+                <div><label for="serial">Serial Number</label><input id="serial"></div>
+                <div><label for="manufacturer">Manufacturer</label><input id="manufacturer"></div>
+                <div><label for="mfgDate">Manufacturing Date</label><input id="mfgDate"></div>
+                <div><label for="warranty">Warranty</label><input id="warranty"></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" id="saveProduct"><svg><use href="#i-check"></use></svg> Save Product</button>
+                <button class="btn black" id="resetDemo"><svg><use href="#i-db"></use></svg> Reset Demo Data</button>
+              </div>
+            </article>
+            <article class="card teal shadow span-5">
+              <span class="label">Product Graphic — click watch</span>
+              <div class="product-graphic">
+                <div class="watch" id="watchGraphic">
+                  <div class="strap top"></div>
+                  <div class="face"></div>
+                  <div class="strap bottom"></div>
+                </div>
+                <div class="kv-list">
+                  <div class="kv"><span>Status</span><strong id="regStatus">Database ready</strong></div>
+                  <div class="kv"><span>Carbon</span><strong>82 / 100</strong></div>
+                  <div class="kv"><span>Recycling</span><strong>91 / 100</strong></div>
+                  <div class="kv"><span>Storage</span><strong>IndexedDB</strong></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ══════════ PASSPORT ══════════ -->
+        <section class="page" id="passport">
+          <div class="grid">
+            <article class="card lime shadow span-4">
+              <span class="label">QR Access — click to scan</span>
+              <canvas class="qr" id="qrCanvas" width="210" height="210"></canvas>
+              <label for="lookupId">Scan / Enter Product ID</label>
+              <input id="lookupId">
+              <div class="btn-row">
+                <button class="btn black" id="loadPassport"><svg><use href="#i-passport"></use></svg> View Passport</button>
+              </div>
+            </article>
+            <article class="card paper shadow span-8">
+              <div class="passport" id="passportCard"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ══════════ AUTHENTICATE ══════════ -->
+        <section class="page" id="auth">
+          <div class="grid">
+            <article class="card paper shadow span-7">
+              <span class="label"><svg class="mini-icon"><use href="#i-shield"></use></svg> Product Photo Verification</span>
+              <canvas class="sample-canvas" id="productCanvas" width="820" height="520"></canvas>
+              <div class="btn-row">
+                <button class="btn green" id="loadGenuine"><svg><use href="#i-check"></use></svg> Genuine Sample</button>
+                <button class="btn red" id="loadFake"><svg><use href="#i-x"></use></svg> Counterfeit Sample</button>
+                <button class="btn black" id="downloadGenuine"><svg><use href="#i-arrow"></use></svg> Download Genuine PNG</button>
+              </div>
+              <label for="imageUpload">Upload Photo</label>
+              <input type="file" id="imageUpload" accept="image/png,image/jpeg">
+            </article>
+            <article class="card orange shadow span-5">
+              <span class="label">Verification Result</span>
+              <div id="authResult" class="result">Load a sample image to begin verification.</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ══════════ LIFECYCLE ══════════ -->
+        <section class="page" id="lifecycle">
+          <div class="grid">
+            <article class="card paper shadow span-5">
+              <span class="label"><svg class="mini-icon"><use href="#i-timeline"></use></svg> Add Lifecycle Event</span>
+              <label for="eventTitle">Event</label>
+              <input id="eventTitle" value="Authorized Repair">
+              <label for="eventDesc">Description</label>
+              <textarea id="eventDesc">Battery diagnostics completed and replacement approved by service partner.</textarea>
+              <div class="btn-row">
+                <button class="btn primary" id="addEvent"><svg><use href="#i-check"></use></svg> Add Event</button>
+              </div>
+              <div class="callout" style="margin-top:16px">Every new event is written to IndexedDB and becomes part of the verification ledger.</div>
+            </article>
+            <article class="card lime shadow span-7">
+              <span class="label">Product Timeline — hover to highlight</span>
+              <div class="timeline" id="timeline"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ══════════ SUSTAINABILITY ══════════ -->
+        <section class="page" id="sustain">
+          <div class="grid">
+            <article class="card teal shadow span-4 score-card" id="carbonCard">
+              <span class="label">Carbon Score — click to animate</span>
+              <span class="mega">82</span>
+              <div class="barline"><span id="carbonBar"></span></div>
+              <p class="lead">Lower-impact manufacturing profile for the demo device.</p>
+            </article>
+            <article class="card lime shadow span-4 score-card" id="recycleCard">
+              <span class="label">Recycling Score — click to animate</span>
+              <span class="mega">91</span>
+              <div class="barline"><span id="recycleBar"></span></div>
+              <p class="lead">High recoverability for battery, display, strap, and metal casing.</p>
+            </article>
+            <article class="card paper shadow span-4 score-card" id="batteryCard">
+              <span class="label">Battery Health — hover cells</span>
+              <div class="mega-wrap">
+                <span class="mega">78</span><span class="mega-unit">%</span>
+              </div>
+              <div class="battery">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="dim"></span><span class="dim"></span><span class="dim"></span><span class="dim"></span>
+              </div>
+            </article>
+            <article class="card violet span-8">
+              <span class="label">Lifecycle Intelligence</span>
+              <div class="kv-list">
+                <div class="kv"><span>Product age</span><strong>4 years</strong></div>
+                <div class="kv"><span>Repairs</span><strong>3 authorized events</strong></div>
+                <div class="kv"><span>Battery</span><strong>2 replacements recorded</strong></div>
+                <div class="kv"><span>Recommendation</span><strong>Refurbishment is recommended before complete replacement.</strong></div>
+              </div>
+            </article>
+            <article class="card orange span-4">
+              <span class="label">Full Prototype</span>
+              <p class="lead">Future modules can add NFC tags, stronger watermarking, server database, user roles, trained AI verification, and a permissioned blockchain.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ══════════ LEDGER ══════════ -->
+        <section class="page" id="ledger">
+          <div class="grid">
+            <article class="card paper shadow span-12">
+              <span class="label"><svg class="mini-icon"><use href="#i-chain"></use></svg> Hash-Chained Ledger</span>
+              <h2>Chain verified</h2>
+              <p class="lead">This MVP uses SHA-256 hash chaining to demonstrate tamper evidence. In the full system, the same event model can be written to a permissioned blockchain.</p>
+            </article>
+            <article class="card teal span-12">
+              <div class="timeline" id="ledgerEvents"></div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <script>
+    const DB_NAME = "ai-pass-demo-db";
+    const DB_VERSION = 1;
+    const PRODUCT_KEY = "AIP-2026-001";
+    const WATERMARK_PREFIX = "AIPASS:";
+    const WATERMARK_BITS = 260;
+    let db;
+    let product;
+    let events = [];
+
+    const defaultProduct = {
+      productId: PRODUCT_KEY,
+      productName: "AI-Pass SmartWatch",
+      serial: "AIP-SW-001",
+      manufacturer: "AI-Pass Technologies",
+      mfgDate: "19/08/2026",
+      warranty: "24 months",
+      carbon: 82,
+      recycling: 91,
+      status: "Verified"
+    };
+    const starterEvents = [
+      ["19 Aug 2026", "Product Manufactured", "SmartWatch assembled, inspected, and assigned product identity."],
+      ["21 Aug 2026", "Retail Dispatch", "Batch released to authorized retail partner."],
+      ["05 Sep 2026", "Warranty Activated", "Consumer activated 24-month warranty from QR passport."],
+      ["12 Jan 2027", "Battery Replaced", "Authorized service center replaced battery module."],
+      ["10 Aug 2028", "Ownership Transferred", "Second owner verified identity through product passport."],
+      ["15 Aug 2030", "Product Recycled", "Device accepted by certified recycling partner."]
+    ];
+
+    function icon(id) {
+      return `<svg class="mini-icon"><use href="#${id}"></use></svg>`;
+    }
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const next = req.result;
+          if (!next.objectStoreNames.contains("products")) next.createObjectStore("products", { keyPath: "productId" });
+          if (!next.objectStoreNames.contains("events")) next.createObjectStore("events", { keyPath: "id", autoIncrement: true });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function tx(store, mode = "readonly") {
+      return db.transaction(store, mode).objectStore(store);
+    }
+    function requestToPromise(req) {
+      return new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function put(store, value) { return requestToPromise(tx(store, "readwrite").put(value)); }
+    async function clear(store) { return requestToPromise(tx(store, "readwrite").clear()); }
+    async function all(store) { return requestToPromise(tx(store).getAll()); }
+    async function getProduct(id) { return requestToPromise(tx("products").get(id)); }
+
+    async function seedDb() {
+      const found = await getProduct(PRODUCT_KEY);
+      if (!found) {
+        await put("products", defaultProduct);
+        for (const [date, title, description] of starterEvents) {
+          await put("events", { productId: PRODUCT_KEY, date, title, description, createdAt: Date.now() });
+        }
+      }
+    }
+    async function loadState() {
+      product = await getProduct(PRODUCT_KEY) || defaultProduct;
+      events = (await all("events")).filter(e => e.productId === product.productId);
+      events.sort((a, b) => (a.id || 0) - (b.id || 0));
+      document.getElementById("dbCount").textContent = String(events.length + 1);
+    }
+    function fillForm() {
+      document.getElementById("productName").value = product.productName;
+      document.getElementById("productId").value = product.productId;
+      document.getElementById("serial").value = product.serial;
+      document.getElementById("manufacturer").value = product.manufacturer;
+      document.getElementById("mfgDate").value = product.mfgDate;
+      document.getElementById("warranty").value = product.warranty;
+      document.getElementById("lookupId").value = product.productId;
+    }
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1900);
+    }
+    function setPage(page) {
+      document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === page));
+      document.querySelectorAll(".nav button").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+      if (page === "passport") renderPassport();
+      if (page === "lifecycle") renderTimeline();
+      if (page === "ledger") renderLedger();
+      if (page === "sustain") animateSustainBars();
+    }
+
+    /* ── Nav ── */
+    document.querySelectorAll(".nav button").forEach(btn =>
+      btn.addEventListener("click", () => setPage(btn.dataset.page))
+    );
+
+    /* ── Pipeline steps ── */
+    document.querySelectorAll(".pipe-step[data-goto]").forEach(step => {
+      step.addEventListener("click", () => {
+        step.classList.add("done");
+        setPage(step.dataset.goto);
+      });
+    });
+
+    /* ── Top pills ── */
+    document.getElementById("pillMode").addEventListener("click", function () {
+      this.classList.toggle("active");
+      showToast(this.classList.contains("active") ? "Demo Mode ON" : "Demo Mode OFF");
+    });
+    document.getElementById("pillStorage").addEventListener("click", function () {
+      this.classList.toggle("active");
+      showToast("IndexedDB — " + (events.length + 1) + " records stored locally");
+    });
+    document.getElementById("pillProduct").addEventListener("click", function () {
+      this.classList.toggle("active");
+      setPage("register");
+    });
+
+    /* ── Watch graphic ── */
+    document.getElementById("watchGraphic").addEventListener("click", function () {
+      const face = this.querySelector(".face");
+      face.style.background = "var(--lime)";
+      this.classList.add("pulse");
+      setTimeout(() => { face.style.background = ""; this.classList.remove("pulse"); }, 750);
+      showToast("AI-Pass SmartWatch — " + (product ? product.productId : PRODUCT_KEY));
+    });
+
+    /* ── Lifecycle bars (overview) ── */
+    document.getElementById("overviewBars").addEventListener("click", function () {
+      this.querySelectorAll("span").forEach(s => {
+        s.style.setProperty("--h", Math.floor(Math.random() * 65 + 25) + "%");
+      });
+    });
+
+    /* ── QR canvas ── */
+    document.getElementById("qrCanvas").addEventListener("click", () => {
+      renderPassport();
+      showToast("Passport loaded — " + (product ? product.productId : PRODUCT_KEY));
+    });
+
+    /* ── Product canvas re-verify on click ── */
+    document.getElementById("productCanvas").addEventListener("click", () => {
+      authenticateCanvas(document.getElementById("productCanvas"));
+    });
+
+    /* ── Sustainability bar animation ── */
+    function animateSustainBars() {
+      const cb = document.getElementById("carbonBar");
+      const rb = document.getElementById("recycleBar");
+      if (cb) { cb.style.width = "0%"; requestAnimationFrame(() => requestAnimationFrame(() => cb.style.width = "82%")); }
+      if (rb) { rb.style.width = "0%"; requestAnimationFrame(() => requestAnimationFrame(() => rb.style.width = "91%")); }
+    }
+    document.getElementById("carbonCard").addEventListener("click", function () {
+      const bar = document.getElementById("carbonBar");
+      bar.style.width = "0%";
+      this.classList.add("pulse");
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.style.width = "82%"));
+      setTimeout(() => this.classList.remove("pulse"), 700);
+    });
+    document.getElementById("recycleCard").addEventListener("click", function () {
+      const bar = document.getElementById("recycleBar");
+      bar.style.width = "0%";
+      this.classList.add("pulse");
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.style.width = "91%"));
+      setTimeout(() => this.classList.remove("pulse"), 700);
+    });
+    document.getElementById("batteryCard").addEventListener("click", function () {
+      const cells = this.querySelectorAll(".battery span:not(.dim)");
+      cells.forEach((c, i) => setTimeout(() => {
+        c.style.background = "var(--green)";
+        setTimeout(() => c.style.background = "", 420);
+      }, i * 55));
+    });
+
+    /* ── Save / Reset ── */
+    document.getElementById("saveProduct").addEventListener("click", async () => {
+      product = {
+        ...product,
+        productName: document.getElementById("productName").value.trim() || defaultProduct.productName,
+        productId: document.getElementById("productId").value.trim() || defaultProduct.productId,
+        serial: document.getElementById("serial").value.trim() || defaultProduct.serial,
+        manufacturer: document.getElementById("manufacturer").value.trim() || defaultProduct.manufacturer,
+        mfgDate: document.getElementById("mfgDate").value.trim() || defaultProduct.mfgDate,
+        warranty: document.getElementById("warranty").value.trim() || defaultProduct.warranty
+      };
+      await put("products", product);
+      await loadState();
+      renderAll();
+      document.getElementById("regStatus").textContent = "Product saved ✓";
+      showToast("Product saved to database");
+    });
+    document.getElementById("resetDemo").addEventListener("click", async () => {
+      await clear("products");
+      await clear("events");
+      await seedDb();
+      await loadState();
+      fillForm();
+      renderAll();
+      document.getElementById("regStatus").textContent = "Database ready";
+      showToast("Demo database reset");
+    });
+
+    document.getElementById("loadPassport").addEventListener("click", renderPassport);
+    document.getElementById("addEvent").addEventListener("click", async () => {
+      const title = document.getElementById("eventTitle").value.trim();
+      const description = document.getElementById("eventDesc").value.trim();
+      if (!title || !description) return;
+      await put("events", {
+        productId: product.productId,
+        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+        title, description, createdAt: Date.now()
+      });
+      await loadState();
+      renderTimeline();
+      showToast("Lifecycle event stored");
+    });
+
+    /* ── Render functions ── */
+    function renderPassport() {
+      const lookup = document.getElementById("lookupId").value.trim();
+      const found = lookup === product.productId;
+      const card = document.getElementById("passportCard");
+      if (!found) {
+        card.innerHTML = `<div class="passport-title"><span class="label">${icon("i-x")} Not Found</span><h2>No Passport</h2><p class="lead">No product record exists for ${lookup || "the entered ID"}.</p></div>`;
+        return;
+      }
+      card.innerHTML = `
+        <div class="passport-title">
+          <span class="label">${icon("i-passport")} Digital Product Passport</span>
+          <h2>${product.productName}</h2>
+        </div>
+        <div class="status-block"><strong>Verified</strong><p>Product ID match confirmed against database record.</p></div>
+        <div class="status-block"><strong>${product.warranty}</strong><p>Warranty active from consumer activation date.</p></div>
+        <div class="kv-list">
+          <div class="kv"><span>Product ID</span><strong>${product.productId}</strong></div>
+          <div class="kv"><span>Serial</span><strong>${product.serial}</strong></div>
+          <div class="kv"><span>Manufacturer</span><strong>${product.manufacturer}</strong></div>
+          <div class="kv"><span>Manufactured</span><strong>${product.mfgDate}</strong></div>
+        </div>
+        <div class="kv-list">
+          <div class="kv"><span>Carbon</span><strong>${product.carbon}/100</strong></div>
+          <div class="kv"><span>Recycling</span><strong>${product.recycling}/100</strong></div>
+          <div class="kv"><span>Lifecycle Events</span><strong>${events.length}</strong></div>
+          <div class="kv"><span>Storage</span><strong>IndexedDB</strong></div>
+        </div>`;
+    }
+    function drawQr() {
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      const size = 25;
+      const cell = canvas.width / size;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      function finder(x, y) {
+        ctx.fillStyle = "#050505"; ctx.fillRect(x * cell, y * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = "#fff"; ctx.fillRect((x + 1) * cell, (y + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = "#050505"; ctx.fillRect((x + 2) * cell, (y + 2) * cell, 3 * cell, 3 * cell);
+      }
+      finder(1, 1); finder(17, 1); finder(1, 17);
+      let seed = 0;
+      for (const c of product.productId) seed += c.charCodeAt(0);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const lock = (x < 9 && y < 9) || (x > 15 && y < 9) || (x < 9 && y > 15);
+          if (!lock && ((x * 29 + y * 19 + seed) % 8 < 3)) {
+            ctx.fillStyle = "#050505";
+            ctx.fillRect(x * cell, y * cell, cell, cell);
+          }
+        }
+      }
+    }
+    function renderTimeline() {
+      document.getElementById("timeline").innerHTML = events.map(ev => `
+        <div class="event">
+          <time>${ev.date}</time>
+          <div><strong>${ev.title}</strong><p>${ev.description}</p></div>
+        </div>`).join("");
+    }
+    async function sha256(input) {
+      const data = new TextEncoder().encode(input);
+      const buffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    async function renderLedger() {
+      let previous = "GENESIS";
+      const rows = [];
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        const hash = await sha256(`${i + 1}|${ev.productId}|${ev.date}|${ev.title}|${ev.description}|${previous}`);
+        rows.push({ index: i + 1, ev, previous, hash });
+        previous = hash;
+      }
+      document.getElementById("ledgerEvents").innerHTML = rows.map(row => `
+        <div class="event">
+          <time>Event ${row.index}</time>
+          <div>
+            <strong>${row.ev.title}</strong>
+            <p>${row.ev.date} — ${row.ev.description}</p>
+            <div class="hash">Previous: ${row.previous.substring(0, 32)}${row.previous.length > 32 ? "…" : ""}</div>
+            <div class="hash">Hash: ${row.hash.substring(0, 44)}…</div>
+          </div>
+        </div>`).join("");
+    }
+    function drawProductSample(genuine) {
+      const canvas = document.getElementById("productCanvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = genuine ? "#f4f0df" : "#f6d7d0";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#050505";
+      ctx.fillRect(42, 42, 736, 436);
+      ctx.fillStyle = genuine ? "#14c8c8" : "#ff5533";
+      ctx.fillRect(62, 62, 696, 396);
+      ctx.fillStyle = "#050505";
+      ctx.fillRect(118, 118, 170, 282);
+      ctx.fillStyle = "#f4f0df";
+      roundRect(ctx, 132, 150, 142, 190, 32, true);
+      ctx.fillStyle = genuine ? "#d7df22" : "#a79bbc";
+      roundRect(ctx, 154, 172, 98, 98, 20, true);
+      ctx.fillStyle = "#050505";
+      ctx.font = "900 34px Arial";
+      ctx.fillText("AI", 187, 232);
+      ctx.font = "900 56px Arial";
+      ctx.fillText("AI-PASS", 346, 170);
+      ctx.font = "900 30px Arial";
+      ctx.fillText(genuine ? "CERTIFIED SMARTWATCH" : "LOOKALIKE SMARTWATCH", 346, 220);
+      ctx.font = "800 22px Arial";
+      ctx.fillText(product.productId, 346, 268);
+      ctx.fillText(genuine ? "HIDDEN WATERMARK PRESENT" : "NO VALID WATERMARK", 346, 310);
+      ctx.fillText("DIGITAL PRODUCT PASSPORT READY", 346, 352);
+      drawTinyQr(ctx, 630, 286, 84, genuine);
+      if (genuine) embedWatermark(canvas, `${WATERMARK_PREFIX}${product.productId}`);
+      authenticateCanvas(canvas);
+    }
+    function roundRect(ctx, x, y, w, h, r, fill) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+    }
+    function drawTinyQr(ctx, x, y, size, genuine) {
+      ctx.fillStyle = "#fff"; ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = "#050505";
+      const cells = 9; const cell = size / cells;
+      for (let yy = 0; yy < cells; yy++) {
+        for (let xx = 0; xx < cells; xx++) {
+          if ((xx + yy + (genuine ? 1 : 2)) % 3 === 0 || (xx < 3 && yy < 3) || (xx > 5 && yy < 3) || (xx < 3 && yy > 5)) {
+            ctx.fillRect(x + xx * cell, y + yy * cell, cell, cell);
+          }
+        }
+      }
+    }
+    function embedWatermark(canvas, message) {
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const bits = textToBits(message + "\0");
+      const start = img.data.length - WATERMARK_BITS * 4 - 4;
+      for (let i = 0; i < WATERMARK_BITS; i++) { const o = start + i * 4; img.data[o] = img.data[o] & 254; }
+      bits.slice(0, WATERMARK_BITS).forEach((bit, i) => { const o = start + i * 4; img.data[o] = (img.data[o] & 254) | bit; });
+      ctx.putImageData(img, 0, 0);
+    }
+    function extractWatermark(canvas) {
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const start = img.data.length - WATERMARK_BITS * 4 - 4;
+      const bits = [];
+      for (let i = 0; i < WATERMARK_BITS; i++) bits.push(img.data[start + i * 4] & 1);
+      return bitsToText(bits);
+    }
+    function textToBits(text) {
+      return Array.from(text).flatMap(ch => {
+        const code = ch.charCodeAt(0);
+        return Array.from({ length: 8 }, (_, i) => (code >> (7 - i)) & 1);
+      });
+    }
+    function bitsToText(bits) {
+      let out = "";
+      for (let i = 0; i + 7 < bits.length; i += 8) {
+        const code = bits.slice(i, i + 8).reduce((n, b) => (n << 1) | b, 0);
+        if (code === 0) break;
+        out += String.fromCharCode(code);
+      }
+      return out;
+    }
+    function authenticateCanvas(canvas) {
+      const extracted = extractWatermark(canvas);
+      const expected = `${WATERMARK_PREFIX}${product.productId}`;
+      const watermarkDetected = extracted.startsWith(WATERMARK_PREFIX);
+      const productMatch = extracted === expected;
+      const authentic = watermarkDetected && productMatch;
+      const score = authentic ? 94 : watermarkDetected ? 48 : 17;
+      /* update overview score — number only, % is a separate span */
+      document.getElementById("overviewScore").textContent = String(score);
+      const result = document.getElementById("authResult");
+      result.className = `result ${authentic ? "good" : "bad"}`;
+      result.innerHTML = `
+        <span class="label">${authentic ? icon("i-check") + " Authentic" : icon("i-x") + " Possible Counterfeit"}</span>
+        <div class="score-wrap">
+          <span class="score">${score}</span><span class="score-unit">%</span>
+        </div>
+        <div class="barline" style="--w:${score}%"><span></span></div>
+        <div class="check-grid">
+          <div class="check"><span>Watermark detected</span><strong>${watermarkDetected ? "YES" : "NO"}</strong></div>
+          <div class="check"><span>Product ID match</span><strong>${productMatch ? "YES" : "NO"}</strong></div>
+          <div class="check"><span>Reference match</span><strong>${authentic ? "PASS" : "FAIL"}</strong></div>
+          <div class="check"><span>Tampering detected</span><strong>${authentic ? "NO" : "YES"}</strong></div>
+        </div>`;
+    }
+    document.getElementById("loadGenuine").addEventListener("click", () => drawProductSample(true));
+    document.getElementById("loadFake").addEventListener("click", () => drawProductSample(false));
+    document.getElementById("downloadGenuine").addEventListener("click", () => {
+      drawProductSample(true);
+      const link = document.createElement("a");
+      link.download = "genuine_ai_pass_product.png";
+      link.href = document.getElementById("productCanvas").toDataURL("image/png");
+      link.click();
+    });
+    document.getElementById("imageUpload").addEventListener("change", ev => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.getElementById("productCanvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        authenticateCanvas(canvas);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+    function renderAll() {
+      drawQr();
+      renderPassport();
+      renderTimeline();
+      renderLedger();
+      drawProductSample(true);
+    }
+    async function init() {
+      db = await openDb();
+      await seedDb();
+      await loadState();
+      fillForm();
+      renderAll();
+    }
+    init().catch(err => {
+      document.body.innerHTML = `<pre style="color:white;padding:24px">Database failed to start: ${err.message}</pre>`;
+    });
+  </script>
+</body>
+</html>
